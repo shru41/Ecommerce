@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - E-Commerce</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h2>E-Commerce Store</h2>
+            <div class="nav-links">
+                <a th:href="@{/products}">Products</a>
+                <a th:href="@{/cart}">Cart</a>
+                <a th:href="@{/orders}">Orders</a>
+                <a th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Shopping Cart</h1>
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert success" th:text="${success}"></div>
+
+        <div th:if="${cart != null && cart.items != null && !cart.items.isEmpty()}">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${cart.items}">
+                        <td th:text="${item.productName}"></td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(item.price, 0, 2)}"></td>
+                        <td th:text="${item.quantity}"></td>
+                        <td th:text="'$' + ${#numbers.formatDecimal(item.price * item.quantity, 0, 2)}"></td>
+                        <td>
+                            <form th:action="@{/cart/remove/{id}(id=${item.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn-danger">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3"><strong>Total</strong></td>
+                        <td colspan="2" th:text="'$' + ${#numbers.formatDecimal(cart.totalAmount, 0, 2)}"></td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div style="text-align: center; margin-top: 2rem;">
+                <a th:href="@{/checkout}" class="btn-primary btn-large">Proceed to Checkout</a>
+            </div>
+        </div>
+        <div th:if="${cart == null || cart.items == null || cart.items.isEmpty()}" class="empty-cart">
+            <p>Your cart is empty.</p>
+            <a th:href="@{/products}" class="btn-primary">Continue Shopping</a>
+        </div>
+    </div>
+</body>
+</html>

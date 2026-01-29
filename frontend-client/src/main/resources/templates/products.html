@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - E-Commerce</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h2>E-Commerce Store</h2>
+            <div class="nav-links">
+                <a th:href="@{/products}">Products</a>
+                <a th:href="@{/cart}">Cart</a>
+                <a th:href="@{/orders}">Orders</a>
+                <a th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Products</h1>
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert success" th:text="${success}"></div>
+
+        <div class="category-filter">
+            <a th:href="@{/products}" th:class="${selectedCategory == null} ? 'active' : ''">All</a>
+            <a th:each="cat : ${categories}" 
+               th:href="@{/products(categoryId=${cat.id})}"
+               th:text="${cat.name}"
+               th:class="${selectedCategory == cat.id} ? 'active' : ''"></a>
+        </div>
+
+        <div class="products-grid">
+            <div th:each="product : ${products}" class="product-card">
+                <div class="product-image">
+                    <img th:if="${product.imageUrl}" th:src="${product.imageUrl}" alt="Product Image">
+                    <div th:unless="${product.imageUrl}" class="placeholder-image">No Image</div>
+                </div>
+                <div class="product-info">
+                    <h3 th:text="${product.name}"></h3>
+                    <p class="product-description" th:text="${product.description}"></p>
+                    <p class="product-price" th:text="'$' + ${#numbers.formatDecimal(product.price, 0, 2)}"></p>
+                    <form th:action="@{/cart/add}" method="post" style="margin-top: 1rem;">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <input type="number" name="quantity" value="1" min="1" style="width: 60px; padding: 0.5rem; margin-right: 0.5rem;">
+                        <button type="submit" class="btn-primary">Add to Cart</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

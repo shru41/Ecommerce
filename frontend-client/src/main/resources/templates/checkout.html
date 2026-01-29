@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - E-Commerce</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h2>E-Commerce Store</h2>
+            <div class="nav-links">
+                <a th:href="@{/products}">Products</a>
+                <a th:href="@{/cart}">Cart</a>
+                <a th:href="@{/orders}">Orders</a>
+                <a th:href="@{/logout}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Checkout</h1>
+        <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+        <div class="checkout-container">
+            <div class="checkout-section">
+                <h2>Order Summary</h2>
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${cart.items}">
+                            <td th:text="${item.productName}"></td>
+                            <td th:text="${item.quantity}"></td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(item.price, 0, 2)}"></td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(item.price * item.quantity, 0, 2)}"></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"><strong>Total</strong></td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(cart.totalAmount, 0, 2)}"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="checkout-section">
+                <h2>Shipping Address</h2>
+                <form th:action="@{/checkout}" method="post">
+                    <div th:if="${addresses != null && !addresses.isEmpty()}">
+                        <div class="form-group">
+                            <label>Select Address</label>
+                            <select name="addressId" required>
+                                <option th:each="addr : ${addresses}" 
+                                        th:value="${addr.id}"
+                                        th:text="${addr.street + ', ' + addr.city + ', ' + addr.state + ' ' + addr.zipCode}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div th:if="${addresses == null || addresses.isEmpty()}">
+                        <p>No addresses found. Please add an address first.</p>
+                        <a th:href="@{/products}" class="btn-primary">Go Back</a>
+                    </div>
+                    <div th:if="${addresses != null && !addresses.isEmpty()}" class="form-group">
+                        <label>Payment Method</label>
+                        <select name="paymentMethod" required>
+                            <option value="CREDIT_CARD">Credit Card</option>
+                            <option value="DEBIT_CARD">Debit Card</option>
+                            <option value="PAYPAL">PayPal</option>
+                        </select>
+                    </div>
+                    <button type="submit" th:if="${addresses != null && !addresses.isEmpty()}" class="btn-primary btn-large">Place Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
